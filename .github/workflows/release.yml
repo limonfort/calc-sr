@@ -56,8 +56,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -la out
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/-----BEGIN PGP/,$d' > notes.md
+          cat notes.md
           gh release create "$GITHUB_REF_NAME" out/* \
-            --repo "$GITHUB_REPOSITORY" \
             --title "$GITHUB_REF_NAME" \
-            --notes-from-tag \
+            --notes-file notes.md \
             --latest
