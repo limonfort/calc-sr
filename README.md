@@ -3,15 +3,33 @@
 Anki-style spaced repetition for Stewart's *Calculus: Early Transcendentals* (8e), Chapters 1–5.3.
 Gemini writes a new set of exercises every time you study a section. You type your answers; nothing gets graded by buttons.
 
-## Run
+## Install
+
+**macOS** (Apple Silicon or Intel): paste this into Terminal:
 
 ```bash
-npm start          # dev
-npm run pack       # builds dist/Calculus SR-darwin-arm64/Calculus SR.app
+curl -fsSL https://raw.githubusercontent.com/limonfort/calc-sr/main/install.sh | bash
 ```
 
-On first launch it asks for a Gemini API key (free from aistudio.google.com/apikey). The key is encrypted with the macOS Keychain.
-Progress is saved in `~/Library/Application Support/Calculus SR/data.json`.
+You can also download the `.dmg` from [Releases](https://github.com/limonfort/calc-sr/releases/latest). The app isn't signed with an Apple Developer ID, so the first time you open it from a DMG, macOS blocks it. Go to System Settings → Privacy & Security → Open Anyway. The install command above avoids that.
+
+**Windows**: download [Calculus-SR-Setup.exe](https://github.com/limonfort/calc-sr/releases/latest/download/Calculus-SR-Setup.exe). SmartScreen may warn about an unknown publisher; click More info → Run anyway.
+
+**Updates are automatic.** On launch the app checks the latest release, downloads it in the background and restarts into it. It never restarts during a study session. The version is shown in the bottom-right corner.
+
+On first launch it asks for a Gemini API key (free from aistudio.google.com/apikey). The key is encrypted with the system keychain.
+Progress is saved in `~/Library/Application Support/Calculus SR/data.json` (macOS) or `%APPDATA%\Calculus SR\data.json` (Windows), so updates don't touch it.
+
+## Develop / release
+
+```bash
+npm start            # run from source
+npm run dist:mac     # local macOS build into dist/
+```
+
+Releases are cut by pushing a tag. Bump `version` in package.json, commit, then `git tag -a vX.Y.Z -m "release notes"` and `git push --follow-tags`.
+GitHub Actions builds the macOS (arm64 + x64) and Windows installers and publishes the release, using the tag message as the release notes.
+Versioning: patch for fixes, minor for new features, major for big overhauls.
 
 ## How it works
 

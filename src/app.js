@@ -142,6 +142,7 @@ function go(name, params = {}) {
   closeMenu();
   setActiveNav(name === 'overview' || name === 'study' || name === 'summary' ? 'decks' : name);
   ({ decks: renderDecks, overview: renderOverview, study: renderStudy, summary: renderSummary, settings: renderSettings, stats: renderStats, key: renderKeySetup })[name]();
+  if (updateReady && name !== 'study' && name !== 'summary') maybeInstallUpdate();
 }
 
 document.querySelectorAll('#toolbar a').forEach((a) => {
@@ -810,9 +811,40 @@ function checkDue() {
 }
 setInterval(checkDue, 30 * 60 * 1000);
 
+// ---------------------------------------------------------------- version + auto-update
+
+let appVersion = '';
+let updateReady = false;
+
+function renderVersion(st = {}) {
+  const el = $('#version');
+  let extra = '';
+  if (st.state === 'downloading') extra = ` · <span class="upd">updating to v${esc(st.version)}${st.progress ? ` ${Math.round(st.progress * 100)}%` : '…'}</span>`;
+  else if (st.state === 'ready') extra = ` · <span class="upd">v${esc(st.version)} ready${session ? ' — restarts after this session' : ' — restarting'}</span>`;
+  el.innerHTML = `v${esc(appVersion)}${extra}`;
+  el.title = st.state === 'error' ? `Update check failed: ${st.error}` : '';
+}
+
+// Restart into the new version as soon as you're not mid-session.
+async function maybeInstallUpdate() {
+  if (!updateReady || session || route.name === 'study' || route.name === 'summary') return;
+  updateReady = false;
+  clearTimeout(saveTimer);
+  await window.api.save(data);
+  const ok = await window.api.installUpdate();
+  if (!ok) renderVersion({});
+}
+
+window.api.onUpdate((st) => {
+  renderVersion(st);
+  if (st.state === 'ready') { updateReady = true; maybeInstallUpdate(); }
+});
+
 // ---------------------------------------------------------------- boot
 
 (async function boot() {
+  appVersion = await window.api.version();
+  renderVersion(await window.api.updateStatus());
   data = (await window.api.load()) || blank();
   data = { ...blank(), ...data, settings: { ...blank().settings, ...(data.settings || {}) } };
   if (!(await window.api.hasKey())) return go('key');

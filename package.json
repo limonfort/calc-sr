@@ -7,15 +7,76 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "pack": "electron-packager . \"Calculus SR\" --platform=darwin --arch=arm64 --out=dist --overwrite --ignore=\"^/dist\" --ignore=\"^/\\.claude\" --app-bundle-id=local.calculus-sr"
+    "dist": "electron-builder --publish never",
+    "dist:mac": "electron-builder --mac --arm64 --x64 --publish never",
+    "dist:win": "electron-builder --win --x64 --publish never"
   },
   "dependencies": {
     "@cortex-js/compute-engine": "^0.173.0",
+    "electron-updater": "^6.8.11",
     "katex": "^0.19.1",
     "mathlive": "^0.111.4"
   },
   "devDependencies": {
-    "@electron/packager": "^20.3.1",
-    "electron": "^45.8.2"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "limonfort",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/limonfort/calc-sr.git"
+  },
+  "build": {
+    "appId": "io.github.limonfort.calc-sr",
+    "productName": "Calculus SR",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "src/**/*",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "limonfort",
+        "repo": "calc-sr",
+        "releaseType": "release"
+      }
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Calculus-SR-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Calculus SR",
+      "artifactName": "Calculus-SR-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Calculus-SR-Setup.${ext}",
+      "shortcutName": "Calculus SR"
+    }
   }
 }
