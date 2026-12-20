@@ -53,10 +53,20 @@ function tex(latex, display = false) {
 }
 
 // Render untrusted model text: escape it, keep line breaks, then let KaTeX typeset $...$.
+// Gemini sometimes writes LaTeX outside $...$ ("Enter \\infty or DNE"). Wrap any bare
+// command found in plain text so it renders instead of showing a backslash.
+function fixStrayLatex(src) {
+  const parts = src.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\])/);
+  return parts.map((p, i) => i % 2 ? p
+    : p.replace(/[-+]?\\[a-zA-Z]+(?:\s*\{[^{}]*\})*(?:\s*[\^_]\s*(?:\{[^{}]*\}|\w))?/g, (m) => `$${m}$`)
+  ).join('');
+}
+
 function richText(el, text, { big = false } = {}) {
   el.textContent = '';
   let src = String(text ?? '');
   // Questions read better with full-size fractions and limits, like a textbook.
+  src = fixStrayLatex(src);
   if (big) src = src.replace(/(^|[^$\\])\$([^$]+?)\$/g, (m, pre, body) => `${pre}$\\displaystyle ${body}$`);
   const lines = src.split(/\n/);
   lines.forEach((line, i) => {
@@ -467,6 +477,7 @@ function typeHint(ex) {
   if (ex.answerType === 'list') return words('values, comma-separated');
   if (ex.answerType === 'antiderivative') return words(`antiderivative in ${v}, with +C`);
   if (ex.answerType === 'function') return words(`in terms of ${v}`);
+  if (ex.check?.kind === 'limit') return `${words('exact value, ')}\\infty${words(', ')}-\\infty${words(' or DNE')}`;
   return words('exact value');
 }
 

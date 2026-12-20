@@ -25,8 +25,8 @@ ANSWER FORMAT — the answer field must be one of these and nothing else:
 Never ask for intervals, inequalities, graphs, sketches, proofs, yes/no, explanations, units, or multiple separate parts. If a topic is naturally about intervals (increasing/decreasing, concavity, domain), ask for a single number instead: an endpoint, the x-coordinate of an extremum or inflection point, a count, or an excluded value. Every question has exactly one answer. State any rounding instruction explicitly.
 
 QUESTION TEXT
-- Write the question in plain English with inline LaTeX between $...$. No markdown, no headings, no "Exercise 1:" prefixes.
-- Tell the student exactly what to enter, e.g. "Enter the exact value.", "Give your answer as a function of $x$.", "Enter the values separated by commas."
+- Write the question in plain English with inline LaTeX between $...$. Every LaTeX command (\\infty, \\frac, \\sqrt, \\pi, ...) goes inside $...$, never in plain text. No markdown, no headings, no "Exercise 1:" prefixes.
+- Say what form the answer takes when it isn't obvious, e.g. "Give your answer as a function of $x$." or "Enter the values separated by commas." Don't explain how to type symbols, and don't list $\\infty$, $-\\infty$ or DNE as options: the app already tells the student how to enter those, and listing them gives away that the limit might be infinite.
 - Keep it short. No story padding in word problems beyond what's needed.
 
 SOLUTION (written before the answer — do the math here, carefully)
