@@ -140,6 +140,8 @@ function go(name, params = {}) {
   if (session && name !== 'study' && name !== 'summary') session = null;
   route = { name, ...params };
   closeMenu();
+  // First launch: nothing else works without a key, so don't show dead links.
+  $('#toolbar').style.visibility = name === 'key' && params.first ? 'hidden' : '';
   setActiveNav(name === 'overview' || name === 'study' || name === 'summary' ? 'decks' : name);
   ({ decks: renderDecks, overview: renderOverview, study: renderStudy, summary: renderSummary, settings: renderSettings, stats: renderStats, key: renderKeySetup })[name]();
   if (updateReady && name !== 'study' && name !== 'summary') maybeInstallUpdate();
@@ -147,7 +149,7 @@ function go(name, params = {}) {
 
 document.querySelectorAll('#toolbar a').forEach((a) => {
   a.onclick = () => {
-    if (route.name === 'key') return;
+    if (route.name === 'key' && route.first) return;
     if (session && !session.done && !confirm('Leave this session? Answers so far are kept.')) return;
     go(a.dataset.nav);
   };
@@ -165,9 +167,10 @@ function renderKeySetup() {
       <p class="links"><a data-href="https://aistudio.google.com/apikey">Get a free key →</a></p>
       <label for="key">API key</label>
       <input id="key" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
-      <div class="row"><button class="btn primary" id="save">Save</button><span id="msg" class="muted"></span></div>
+      <div class="row"><button class="btn primary" id="save">Save</button>${route.first ? '' : '<button class="btn" id="cancelkey">Cancel</button>'}<span id="msg" class="muted"></span></div>
     </div>`;
   const input = $('#key'); const msg = $('#msg'); const btn = $('#save');
+  if ($('#cancelkey')) $('#cancelkey').onclick = () => go('settings');
   main.querySelector('[data-href]').onclick = (e) => window.api.openExternal(e.target.dataset.href);
   input.focus();
   const submit = async () => {
@@ -847,7 +850,7 @@ window.api.onUpdate((st) => {
   renderVersion(await window.api.updateStatus());
   data = (await window.api.load()) || blank();
   data = { ...blank(), ...data, settings: { ...blank().settings, ...(data.settings || {}) } };
-  if (!(await window.api.hasKey())) return go('key');
+  if (!(await window.api.hasKey())) return go('key', { first: true });
   if (!data.settings.model) {
     try { data.settings.models = await listModels(); data.settings.model = pickModel(data.settings.models); save(); } catch {}
   }
